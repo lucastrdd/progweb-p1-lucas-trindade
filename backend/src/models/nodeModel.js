@@ -1,49 +1,50 @@
-// MODEL: persistência em memória dos nós (entidade filha de Canvas).
-const nodes = [];
-let proximoId = 1;
+// MODEL: persistência dos nós (entidade filha de Canvas) em SQLite.
+import { db } from "../db.js";
+
+// snake_case no banco, camelCase no JSON da API.
+const COLUNAS = `id, canvas_id AS canvasId, pos_x AS posX, pos_y AS posY,
+  conteudo, criado_em AS criadoEm`;
 
 export const nodeModel = {
     // Filtro opcional por canvasId (relação 1:N)
     listar({ canvasId } = {}) {
-        if (canvasId === undefined) return [...nodes];
-        return nodes.filter((n) => n.canvasId === canvasId);
+        if (canvasId === undefined) {
+            return db.prepare(`SELECT ${COLUNAS} FROM nodes ORDER BY id`).all();
+        }
+        return db
+            .prepare(`SELECT ${COLUNAS} FROM nodes WHERE canvas_id = ? ORDER BY id`)
+            .all(canvasId);
     },
 
     buscarPorId(id) {
-        return nodes.find((n) => n.id === id);
+        return db.prepare(`SELECT ${COLUNAS} FROM nodes WHERE id = ?`).get(id);
     },
 
     criar({ canvasId, posX, posY, conteudo }) {
-        const node = {
-            id: proximoId++,
-            canvasId,
-            posX,
-            posY,
-            conteudo,
-            criadoEm: new Date().toISOString(),
-        };
-        nodes.push(node);
-        return node;
+        const r = db
+            .prepare(
+                "INSERT INTO nodes (canvas_id, pos_x, pos_y, conteudo, criado_em) VALUES (?, ?, ?, ?, ?)",
+            )
+            .run(canvasId, posX, posY, conteudo, new Date().toISOString());
+        return this.buscarPorId(r.lastInsertRowid);
     },
 
     atualizar(id, dados) {
-        const node = nodes.find((n) => n.id === id);
-        if (!node) return undefined;
-        Object.assign(node, dados);
-        return node;
+        const atual = this.buscarPorId(id);
+        if (!atual) return undefined;
+        const novo = { ...atual, ...dados };
+        db.prepare(
+            "UPDATE nodes SET canvas_id = ?, pos_x = ?, pos_y = ?, conteudo = ? WHERE id = ?",
+        ).run(novo.canvasId, novo.posX, novo.posY, novo.conteudo, id);
+        return this.buscarPorId(id);
     },
 
     remover(id) {
-        const indice = nodes.findIndex((n) => n.id === id);
-        if (indice === -1) return false;
-        nodes.splice(indice, 1);
-        return true;
+        return db.prepare("DELETE FROM nodes WHERE id = ?").run(id).changes > 0;
     },
 
     // Usado para exclusão em cascata quando um canvas é removido
     removerPorCanvasId(canvasId) {
-        for (let i = nodes.length - 1; i >= 0; i--) {
-            if (nodes[i].canvasId === canvasId) nodes.splice(i, 1);
-        }
+        db.prepare("DELETE FROM nodes WHERE canvas_id = ?").run(canvasId);
     },
 };

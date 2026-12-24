@@ -1,39 +1,37 @@
-// MODEL: persistência em memória (array).
-const canvases = [];
-let proximoId = 1;
+// MODEL: persistência em SQLite. Mesmo contrato da versão em memória.
+import { db } from "../db.js";
+
+const COLUNAS = "id, titulo, largura, altura, criado_em AS criadoEm";
 
 export const canvasModel = {
     listar() {
-        return [...canvases];
+        return db.prepare(`SELECT ${COLUNAS} FROM canvases ORDER BY id`).all();
     },
 
     buscarPorId(id) {
-        return canvases.find((c) => c.id === id);
+        return db.prepare(`SELECT ${COLUNAS} FROM canvases WHERE id = ?`).get(id);
     },
 
     criar({ titulo, largura, altura }) {
-        const canvas = {
-            id: proximoId++,
-            titulo,
-            largura,
-            altura,
-            criadoEm: new Date().toISOString(),
-        };
-        canvases.push(canvas);
-        return canvas;
+        const r = db
+            .prepare(
+                "INSERT INTO canvases (titulo, largura, altura, criado_em) VALUES (?, ?, ?, ?)",
+            )
+            .run(titulo, largura, altura, new Date().toISOString());
+        return this.buscarPorId(r.lastInsertRowid);
     },
 
     atualizar(id, dados) {
-        const canvas = canvases.find((c) => c.id === id);
-        if (!canvas) return undefined;
-        Object.assign(canvas, dados);
-        return canvas;
+        const atual = this.buscarPorId(id);
+        if (!atual) return undefined;
+        const novo = { ...atual, ...dados };
+        db.prepare(
+            "UPDATE canvases SET titulo = ?, largura = ?, altura = ? WHERE id = ?",
+        ).run(novo.titulo, novo.largura, novo.altura, id);
+        return this.buscarPorId(id);
     },
 
     remover(id) {
-        const indice = canvases.findIndex((c) => c.id === id);
-        if (indice === -1) return false;
-        canvases.splice(indice, 1);
-        return true;
+        return db.prepare("DELETE FROM canvases WHERE id = ?").run(id).changes > 0;
     },
 };
