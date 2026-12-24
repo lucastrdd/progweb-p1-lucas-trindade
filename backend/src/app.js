@@ -1,5 +1,5 @@
 import express from "express";
-
+import cors from "cors"; // no topo (CommonJS: const cors = require('cors');)
 import { canvasModel } from "./models/canvasModel.js";
 import { nodeModel } from "./models/nodeModel.js";
 import { createCanvasService } from "./services/canvasService.js";
@@ -19,6 +19,8 @@ const canvasController = createCanvasController(canvasService);
 const nodeController = createNodeController(nodeService);
 
 const app = express();
+
+app.use(cors({ origin: ["http://localhost:5500", "http://127.0.0.1:5500"] }));
 
 app.use(express.json());
 app.use(logger);
