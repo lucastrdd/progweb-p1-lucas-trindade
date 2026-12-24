@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapas mentais</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<main class="container py-4">
+  <h1 class="h3 mb-3">Mapas mentais</h1>
+  <div id="aviso" aria-live="polite"></div>
+  <section class="row g-3 mb-4">
+    <h2 class="h5 mb-0">Canvases</h2>
+    <div class="col-md-4">
+      <form id="form-canvas" class="painel" novalidate>
+          <label class="form-label d-block">Título <input class="form-control" name="titulo" type="text"></label>
+          <label class="form-label d-block">Largura <input class="form-control" name="largura" type="number"></label>
+          <label class="form-label d-block">Altura <input class="form-control" name="altura" type="number"></label>
+          <button class="btn btn-primary" type="submit">Criar</button>
+          <button class="btn btn-link" type="reset">Cancelar</button>
+      </form>
+    </div>
+    <div class="col-md-8">
+      <ul id="lista-canvases" class="list-group"></ul>
+    </div>
+  </section>
+  <section class="row g-3 mb-4">
+    <h2 class="h5 mb-0">Nodes</h2>
+    <div class="col-md-4">
+      <form id="form-node" class="painel" novalidate>
+          <label class="form-label d-block">Canvas <select class="form-select" name="canvasId"></select></label>
+          <label class="form-label d-block">Posição X <input class="form-control" name="posX" type="number"></label>
+          <label class="form-label d-block">Posição Y <input class="form-control" name="posY" type="number"></label>
+          <label class="form-label d-block">Conteúdo <textarea class="form-control" name="conteudo" rows="3"></textarea></label>
+          <button class="btn btn-primary" type="submit">Criar</button>
+          <button class="btn btn-link" type="reset">Cancelar</button>
+      </form>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label d-block">Filtrar por canvas <select id="filtro-canvas" class="form-select"></select></label>
+      <ul id="lista-nodes" class="list-group"></ul>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
